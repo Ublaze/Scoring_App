@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cricket Scoring App</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Cricket Scoring App</h1>
+        </header>
+        
+        <div id="setup-screen" class="screen active">
+            <h2>Match Setup</h2>
+            <div class="form-group">
+                <label for="team1-name">Team 1 Name:</label>
+                <input type="text" id="team1-name" placeholder="Enter team name">
+            </div>
+            <div class="form-group">
+                <label for="team2-name">Team 2 Name:</label>
+                <input type="text" id="team2-name" placeholder="Enter team name">
+            </div>
+            <div class="form-group">
+                <label for="players-per-team">Players per Team:</label>
+                <input type="number" id="players-per-team" min="1" max="11" value="11">
+            </div>
+            <div class="form-group">
+                <label for="overs">Total Overs:</label>
+                <input type="number" id="overs" min="1" max="50" value="20">
+            </div>
+            <button id="setup-next" class="btn primary-btn">Next</button>
+        </div>
+        
+        <div id="players-screen" class="screen">
+            <h2>Player Setup</h2>
+            <div class="teams-container">
+                <div class="team-players" id="team1-players">
+                    <h3 id="team1-header">Team 1</h3>
+                    <div class="players-list" id="team1-players-list">
+                        <!-- Player inputs will be added here dynamically -->
+                    </div>
+                </div>
+                <div class="team-players" id="team2-players">
+                    <h3 id="team2-header">Team 2</h3>
+                    <div class="players-list" id="team2-players-list">
+                        <!-- Player inputs will be added here dynamically -->
+                    </div>
+                </div>
+            </div>
+            <div class="buttons-group">
+                <button id="players-back" class="btn secondary-btn">Back</button>
+                <button id="players-next" class="btn primary-btn">Start Match</button>
+            </div>
+        </div>
+        
+        <div id="toss-screen" class="screen">
+            <h2>Toss</h2>
+            <div class="toss-container">
+                <div class="form-group">
+                    <label for="toss-winner">Toss won by:</label>
+                    <select id="toss-winner">
+                        <option value="team1">Team 1</option>
+                        <option value="team2">Team 2</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="toss-decision">Decision:</label>
+                    <select id="toss-decision">
+                        <option value="bat">Bat</option>
+                        <option value="bowl">Bowl</option>
+                    </select>
+                </div>
+            </div>
+            <div class="buttons-group">
+                <button id="toss-back" class="btn secondary-btn">Back</button>
+                <button id="toss-next" class="btn primary-btn">Continue</button>
+            </div>
+        </div>
+        
+        <div id="scoring-screen" class="screen">
+            <div class="match-info">
+                <div id="match-status">1st Innings</div>
+                <div class="team-scores">
+                    <div id="batting-team-name">Team 1</div>
+                    <div id="score-display">0/0</div>
+                    <div id="overs-display">(0.0)</div>
+                </div>
+                <div class="target-info" id="target-info" style="display: none;">
+                    Target: <span id="target-runs">0</span> runs
+                </div>
+            </div>
+            
+            <div class="current-players">
+                <div class="batsmen">
+                    <div class="player-info">
+                        <span id="striker-name">Striker</span>
+                        <span id="striker-score">0(0)</span>
+                    </div>
+                    <div class="player-info">
+                        <span id="non-striker-name">Non-striker</span>
+                        <span id="non-striker-score">0(0)</span>
+                    </div>
+                </div>
+                <div class="bowler">
+                    <div class="player-info">
+                        <span id="bowler-name">Bowler</span>
+                        <span id="bowler-figures">0/0 (0.0)</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="scoring-controls">
+                <div class="runs-buttons">
+                    <button class="btn run-btn" data-runs="0">0</button>
+                    <button class="btn run-btn" data-runs="1">1</button>
+                    <button class="btn run-btn" data-runs="2">2</button>
+                    <button class="btn run-btn" data-runs="3">3</button>
+                    <button class="btn run-btn" data-runs="4">4</button>
+                    <button class="btn run-btn" data-runs="6">6</button>
+                </div>
+                <div class="extras-buttons">
+                    <button class="btn extra-btn" id="wide-btn">Wide</button>
+                    <button class="btn extra-btn" id="no-ball-btn">No Ball</button>
+                    <button class="btn extra-btn" id="bye-btn">Bye</button>
+                    <button class="btn extra-btn" id="leg-bye-btn">Leg Bye</button>
+                </div>
+                <div class="wicket-section">
+                    <button class="btn wicket-btn" id="wicket-btn">Wicket</button>
+                    <div id="wicket-modal" class="modal">
+                        <div class="modal-content">
+                            <span class="close">&times;</span>
+                            <h3>Wicket Details</h3>
+                            <div class="form-group">
+                                <label for="wicket-type">Type of Dismissal:</label>
+                                <select id="wicket-type">
+                                    <option value="bowled">Bowled</option>
+                                    <option value="caught">Caught</option>
+                                    <option value="lbw">LBW</option>
+                                    <option value="stumped">Stumped</option>
+                                    <option value="run-out">Run Out</option>
+                                    <option value="hit-wicket">Hit Wicket</option>
+                                </select>
+                            </div>
+                            <div id="fielder-container" class="form-group" style="display: none;">
+                                <label for="fielder">Fielder:</label>
+                                <select id="fielder"></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="new-batsman">New Batsman:</label>
+                                <select id="new-batsman"></select>
+                            </div>
+                            <button id="confirm-wicket" class="btn primary-btn">Confirm</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="over-complete" id="over-complete" style="display: none;">
+                <h3>Over Complete</h3>
+                <div class="over-summary" id="over-summary"></div>
+                <div class="form-group">
+                    <label for="new-bowler">New Bowler:</label>
+                    <select id="new-bowler"></select>
+                </div>
+                <button id="confirm-new-bowler" class="btn primary-btn">Confirm</button>
+            </div>
+            
+            <div class="innings-complete" id="innings-complete" style="display: none;">
+                <h3>Innings Complete</h3>
+                <div class="innings-summary" id="innings-summary"></div>
+                <button id="start-second-innings" class="btn primary-btn">Start 2nd Innings</button>
+            </div>
+            
+            <div class="match-complete" id="match-complete" style="display: none;">
+                <h3>Match Complete</h3>
+                <div class="match-summary" id="match-summary"></div>
+                <button id="new-match" class="btn primary-btn">New Match</button>
+            </div>
+        </div>
+        
+        <div id="scorecard-screen" class="screen">
+            <h2>Scorecard</h2>
+            <div class="scorecard-tabs">
+                <button class="tab-btn active" data-team="team1">Team 1</button>
+                <button class="tab-btn" data-team="team2">Team 2</button>
+            </div>
+            
+            <div class="scorecard-content">
+                <div id="team1-scorecard" class="team-scorecard active">
+                    <h3>Batting</h3>
+                    <table class="batting-scorecard">
+                        <thead>
+                            <tr>
+                                <th>Batsman</th>
+                                <th>Dismissal</th>
+                                <th>Runs</th>
+                                <th>Balls</th>
+                                <th>4s</th>
+                                <th>6s</th>
+                                <th>SR</th>
+                            </tr>
+                        </thead>
+                        <tbody id="team1-batting-stats">
+                            <!-- Batting stats will be added here dynamically -->
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="2">Extras</td>
+                                <td id="team1-extras" colspan="5">0 (W: 0, NB: 0, B: 0, LB: 0)</td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">Total</td>
+                                <td id="team1-total" colspan="5">0/0 (0.0 Overs)</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    
+                    <h3>Bowling</h3>
+                    <table class="bowling-scorecard">
+                        <thead>
+                            <tr>
+                                <th>Bowler</th>
+                                <th>Overs</th>
+                                <th>Maidens</th>
+                                <th>Runs</th>
+                                <th>Wickets</th>
+                                <th>Econ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="team2-bowling-stats">
+                            <!-- Bowling stats will be added here dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div id="team2-scorecard" class="team-scorecard">
+                    <h3>Batting</h3>
+                    <table class="batting-scorecard">
+                        <thead>
+                            <tr>
+                                <th>Batsman</th>
+                                <th>Dismissal</th>
+                                <th>Runs</th>
+                                <th>Balls</th>
+                                <th>4s</th>
+                                <th>6s</th>
+                                <th>SR</th>
+                            </tr>
+                        </thead>
+                        <tbody id="team2-batting-stats">
+                            <!-- Batting stats will be added here dynamically -->
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="2">Extras</td>
+                                <td id="team2-extras" colspan="5">0 (W: 0, NB: 0, B: 0, LB: 0)</td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">Total</td>
+                                <td id="team2-total" colspan="5">0/0 (0.0 Overs)</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    
+                    <h3>Bowling</h3>
+                    <table class="bowling-scorecard">
+                        <thead>
+                            <tr>
+                                <th>Bowler</th>
+                                <th>Overs</th>
+                                <th>Maidens</th>
+                                <th>Runs</th>
+                                <th>Wickets</th>
+                                <th>Econ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="team1-bowling-stats">
+                            <!-- Bowling stats will be added here dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="buttons-group">
+                <button id="back-to-scoring" class="btn primary-btn">Back to Scoring</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
